@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الليتورجيا والصلوات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent !important; outline: none !important; }
+        *:focus { outline: none !important; box-shadow: none !important; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            background: #f5f0eb;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 24px 20px 40px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 520px;
+            animation: fadeUp 0.6s ease both;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.04);
+            border: 1px solid #d4c9b8;
+            border-radius: 14px;
+            padding: 10px 18px;
+            cursor: pointer;
+            color: #4a3a2a;
+            font-size: 0.9rem;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 600;
+            margin-bottom: 24px;
+            transition: all 0.25s;
+            text-decoration: none;
+        }
+        .back-btn:hover {
+            background: rgba(0,0,0,0.08);
+            color: #2c2c2c;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .header h1 {
+            font-family: 'Amiri', serif;
+            font-size: 1.9rem;
+            color: #2c2c2c;
+            margin-bottom: 4px;
+        }
+        .header .subtitle {
+            color: #7a5a3b;
+            font-size: 0.85rem;
+        }
+
+        .divider {
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #7a5a3b, transparent);
+            margin: 16px auto 28px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .liturgy-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #ffffffdd;
+            border: 1px solid #d4c9b8;
+            border-radius: 22px;
+            padding: 22px 14px;
+            text-decoration: none;
+            color: #2c2c2c;
+            font-weight: 700;
+            font-size: 0.95rem;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 0.6s ease both;
+        }
+        .liturgy-btn:nth-child(1) { animation-delay: 0.05s; }
+        .liturgy-btn:nth-child(2) { animation-delay: 0.10s; }
+        .liturgy-btn:nth-child(3) { animation-delay: 0.15s; }
+        .liturgy-btn:nth-child(4) { animation-delay: 0.20s; }
+        .liturgy-btn:nth-child(5) { animation-delay: 0.25s; }
+        .liturgy-btn:nth-child(6) { animation-delay: 0.30s; }
+        .liturgy-btn:nth-child(7) { animation-delay: 0.35s; }
+        .liturgy-btn:nth-child(8) { animation-delay: 0.40s; }
+        .liturgy-btn:nth-child(9) { animation-delay: 0.45s; }
+
+        .liturgy-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(122,90,59,0.08), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .liturgy-btn:hover {
+            background: #ffffff;
+            border-color: #7a5a3b;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+        }
+        .liturgy-btn:hover::before { opacity: 1; }
+        .liturgy-btn:active { transform: scale(0.97); }
+
+        .btn-label {
+            font-size: 0.88rem;
+            line-height: 1.3;
+        }
+
+        .coming-soon {
+            text-align: center;
+            color: rgba(44,44,44,0.3);
+            font-size: 0.8rem;
+            margin-top: 24px;
+            padding: 14px;
+            border: 1px dashed #d4c9b8;
+            border-radius: 16px;
+        }
+
+        @media (max-width: 500px) {
+            .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .liturgy-btn { padding: 18px 12px; font-size: 0.85rem; }
+            .btn-label { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="index.html" class="back-btn">الرئيسية</a>
+
+    <div class="header">
+        <h1>الليتورجيا والصلوات</h1>
+        <div class="subtitle">كنيسة ماريوحنا والأنبا بيشوي</div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="grid">
+        <a href="agpeya.html" class="liturgy-btn">
+            <span class="btn-label">الأجبية<br>صلوات الساعات</span>
+        </a>
+        <a href="kholany.html" class="liturgy-btn">
+            <span class="btn-label">الخولاجي</span>
+        </a>
+        <a href="lakkan.html" class="liturgy-btn">
+            <span class="btn-label">اللقان</span>
+        </a>
+        <a href="sick_anointing.html" class="liturgy-btn">
+            <span class="btn-label">مسحة المرضى</span>
+        </a>
+        <a href="tasbeha_sanawya.html" class="liturgy-btn">
+            <span class="btn-label">التسبحة السنوية</span>
+        </a>
+        <a href="tasbeha_kiahky.html" class="liturgy-btn">
+            <span class="btn-label">التسبحة الكيهكية</span>
+        </a>
+        <a href="holy_week.html" class="liturgy-btn">
+            <span class="btn-label">دلال أسبوع الآلام</span>
+        </a>
+        <a href="prostration.html" class="liturgy-btn">
+            <span class="btn-label">صلاة السجدة</span>
+        </a>
+        <a href="madaye7.html" class="liturgy-btn" style="grid-column: 1 / -1; flex-direction: row; padding: 18px 22px;">
+            <span class="btn-label">المدائح</span>
+        </a>
+    </div>
+
+    <p class="coming-soon">سيتم إضافة المحتوى تباعاً</p>
+</div>
+
+</body>
+</html>

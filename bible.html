@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>الكتاب المقدس - كنيسة ماريوحنا والأنبا بيشوي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent !important; outline: none !important; }
+        *:focus { outline: none !important; box-shadow: none !important; }
+
+        html { height: 100%; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            height: 100vh;
+            background: #f5f0eb;
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            color: #2c2c2c;
+        }
+
+        /* ── Top Bar ── */
+        .topbar {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 18px;
+            background: #ffffffdd;
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid #d4c9b8;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .topbar-title {
+            font-family: 'Amiri', serif;
+            font-size: 1.1rem;
+            color: #7a5a3b;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0,0,0,0.04);
+            border: 1px solid #d4c9b8;
+            border-radius: 12px;
+            padding: 8px 14px;
+            cursor: pointer;
+            color: #4a3a2a;
+            font-size: 0.85rem;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .back-btn:hover { background: #e8e0d8; color: #2c2c2c; }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid #d4c9b8;
+            background: rgba(255,255,255,0.5);
+            color: #4a3a2a;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+        .icon-btn:hover { background: #e8e0d8; }
+        .icon-btn:focus { outline: none !important; }
+
+        .chapter-btn {
+            min-width: 48px;
+            padding: 0 10px;
+            background: #e8ddd0;
+            border-color: #c4b5a2;
+            color: #5a3f2b;
+            font-weight: 900;
+            position: relative;
+        }
+
+        .chapter-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: #ffffff;
+            border: 1px solid #d4c9b8;
+            border-radius: 18px;
+            width: 180px;
+            max-height: 280px;
+            overflow-y: auto;
+            z-index: 200;
+            display: none;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.1);
+            padding: 8px;
+        }
+        .chapter-dropdown::-webkit-scrollbar { width: 4px; }
+        .chapter-dropdown::-webkit-scrollbar-track { background: transparent; }
+        .chapter-dropdown::-webkit-scrollbar-thumb { background: #c4b5a2; border-radius: 4px; }
+
+        .chapter-dropdown button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            color: #4a3a2a;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .chapter-dropdown button:hover {
+            background: #f0ebe5;
+            color: #7a5a3b;
+        }
+
+        /* ── Main Layout ── */
+        .main-layout {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px;
+            background: #faf7f2;
+            border-left: 1px solid #d4c9b8;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s ease, opacity 0.3s;
+            overflow: hidden;
+        }
+        .sidebar.closed { width: 0; opacity: 0; }
+
+        .sidebar-inner {
+            width: 260px;
+            padding: 16px 12px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .sidebar-inner::-webkit-scrollbar { width: 4px; }
+        .sidebar-inner::-webkit-scrollbar-thumb { background: #d4c9b8; border-radius: 4px; }
+
+        .sidebar-title {
+            font-family: 'Amiri', serif;
+            color: #7a5a3b;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #d4c9b8;
+        }
+
+        .book-item {
+            display: block;
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 10px 14px;
+            margin-bottom: 4px;
+            border-radius: 12px;
+            text-align: right;
+            cursor: pointer;
+            color: #4a3a2a;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+        .book-item:hover {
+            background: #e8e0d8;
+            color: #2c2c2c;
+        }
+        .book-item.active {
+            background: #d4c9b8;
+            color: #3a2a1a;
+        }
+        .book-item:focus { outline: none !important; }
+
+        /* ── Content ── */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 28px 100px;
+        }
+        .content-area::-webkit-scrollbar { width: 5px; }
+        .content-area::-webkit-scrollbar-track { background: transparent; }
+        .content-area::-webkit-scrollbar-thumb { background: #d4c9b8; border-radius: 4px; }
+
+        .current-book-name {
+            font-family: 'Amiri', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #7a5a3b;
+            text-align: center;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #d4c9b8;
+        }
+
+        .chapter-number {
+            font-family: 'Amiri', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #7a5a3b;
+            margin-bottom: 20px;
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #d4c9b8;
+        }
+
+        .verse {
+            margin-bottom: 14px;
+            text-align: justify;
+            color: #2c2c2c;
+            line-height: 1.9;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .verse-number {
+            color: #7a5a3b;
+            font-weight: 900;
+            font-size: 0.8em;
+            margin-left: 6px;
+            opacity: 0.9;
+        }
+
+        .section-title {
+            background: #f0ebe5;
+            border: 1px solid #d4c9b8;
+            padding: 10px 18px;
+            margin: 20px 0 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            color: #5a3f2b;
+            text-align: center;
+            font-size: 1.05rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8a7a6a;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 650px) {
+            .topbar-title { font-size: 0.95rem; }
+            .sidebar { position: fixed; top: 0; right: 0; height: 100%; z-index: 50; width: 260px; }
+            .sidebar.closed { width: 0; }
+            .content-area { padding: 18px 14px 90px; }
+            .chapter-dropdown {
+                right: auto;
+                left: 0;
+                width: 160px;
+                max-height: 220px;
+            }
+            .controls {
+                gap: 4px;
+            }
+            .icon-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 0.85rem;
+            }
+            .chapter-btn {
+                min-width: 40px;
+                padding: 0 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+    <a href="index.html" class="back-btn">الرئيسية</a>
+    <span class="topbar-title"><span id="covenantTitle">الكتاب المقدس</span></span>
+    <div class="controls">
+        <button class="icon-btn" id="toggleSidebarBtn">☰</button>
+        <button class="icon-btn" id="fontMinus">A-</button>
+        <button class="icon-btn" id="fontPlus">A+</button>
+        <div class="chapter-selector" style="position:relative;">
+            <button class="icon-btn chapter-btn" id="chapterCircleBtn">1</button>
+            <div class="chapter-dropdown" id="chapterDropdown"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Main -->
+<div class="main-layout">
+    <div class="content-area" id="content">
+        <div class="loading">⏳ اختر سفراً من القائمة لعرض النص...</div>
+    </div>
+    <div class="sidebar closed" id="sidebar">
+        <div class="sidebar-inner">
+            <div class="sidebar-title" id="sidebarTitle">قائمة الأسفار</div>
+            <div id="booksList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentCovenant = urlParams.get('covenant');
+    if (!currentCovenant || (currentCovenant !== 'old' && currentCovenant !== 'new')) currentCovenant = 'new';
+    document.getElementById('covenantTitle').innerText = (currentCovenant === 'old') ? 'العهد القديم' : 'العهد الجديد';
+
+    const booksDB = {
+        old: [
+    { id: "genesis", name: "سفر التكوين", file: "bible/old_testament/genesis.json" },
+    { id: "exodus", name: "سفر الخروج", file: "bible/old_testament/exodus.json" },
+    { id: "leviticus", name: "سفر اللاويين", file: "bible/old_testament/leviticus.json" },
+    { id: "numbers", name: "سفر العدد", file: "bible/old_testament/numbers.json" },
+    { id: "deuteronomy", name: "سفر التثنية", file: "bible/old_testament/deuteronomy.json" },
+    { id: "joshua", name: "سفر يشوع", file: "bible/old_testament/joshua.json" },
+    { id: "judges", name: "سفر القضاة", file: "bible/old_testament/judges.json" },
+    { id: "ruth", name: "سفر راعوث", file: "bible/old_testament/ruth.json" },
+    { id: "1samuel", name: "سفر صموئيل الأول", file: "bible/old_testament/1samuel.json" },
+    { id: "2samuel", name: "سفر صموئيل الثاني", file: "bible/old_testament/2samuel.json" },
+    { id: "1kings", name: "سفر الملوك الأول", file: "bible/old_testament/1kings.json" },
+    { id: "2kings", name: "سفر الملوك الثاني", file: "bible/old_testament/2kings.json" },
+    { id: "1chronicles", name: "سفر أخبار الأيام الأول", file: "bible/old_testament/1chronicles.json" },
+    { id: "2chronicles", name: "سفر أخبار الأيام الثاني", file: "bible/old_testament/2chronicles.json" },
+    { id: "ezra", name: "سفر عزرا", file: "bible/old_testament/ezra.json" },
+    { id: "nehemiah", name: "سفر نحميا", file: "bible/old_testament/nehemiah.json" },
+    { id: "tobit_Deu", name: "سفر طوبيا", file: "bible/old_testament/tobit_Deu.json" },
+    { id: "judith_Deu", name: "سفر يهوديت", file: "bible/old_testament/judith_Deu.json" },
+    { id: "esther", name: "سفر أستير", file: "bible/old_testament/esther.json" },
+    { id: "job", name: "سفر أيوب", file: "bible/old_testament/job.json" },
+    { id: "psalms", name: "سفر المزامير", file: "bible/old_testament/psalms.json" },
+    { id: "proverbs", name: "سفر الأمثال", file: "bible/old_testament/proverbs.json" },
+    { id: "ecclesiastes", name: "سفر الجامعة", file: "bible/old_testament/ecclesiastes.json" },
+    { id: "songofsolomon", name: "سفر نشيد الأناشيد", file: "bible/old_testament/songofsolomon.json" },
+    { id: "wisdom_Deu", name: "سفر الحكمة", file: "bible/old_testament/wisdom_Deu.json" },
+    { id: "sirach_Deu", name: "سفر يشوع بن سيراخ", file: "bible/old_testament/sirach_Deu.json" },
+    { id: "isaiah", name: "سفر إشعياء", file: "bible/old_testament/isaiah.json" },
+    { id: "jeremiah", name: "سفر إرميا", file: "bible/old_testament/jeremiah.json" },
+    { id: "lamentations", name: "سفر مراثي إرميا", file: "bible/old_testament/lamentations.json" },
+    { id: "baruch_Deu", name: "سفر باروخ", file: "bible/old_testament/baruch_Deu.json" },
+    { id: "ezekiel", name: "سفر حزقيال", file: "bible/old_testament/ezekiel.json" },
+    { id: "daniel", name: "سفر دانيال", file: "bible/old_testament/daniel.json" },
+    { id: "daniel_Deu", name: "تتمة دانيال", file: "bible/old_testament/daniel_Deu.json" },
+    { id: "hosea", name: "سفر هوشع", file: "bible/old_testament/hosea.json" },
+    { id: "joel", name: "سفر يوئيل", file: "bible/old_testament/joel.json" },
+    { id: "amos", name: "سفر عاموس", file: "bible/old_testament/amos.json" },
+    { id: "obadiah", name: "سفر عوبديا", file: "bible/old_testament/obadiah.json" },
+    { id: "jonah", name: "سفر يونان", file: "bible/old_testament/jonah.json" },
+    { id: "micah", name: "سفر ميخا", file: "bible/old_testament/micah.json" },
+    { id: "nahum", name: "سفر ناحوم", file: "bible/old_testament/nahum.json" },
+    { id: "habakkuk", name: "سفر حبقوق", file: "bible/old_testament/habakkuk.json" },
+    { id: "zephaniah", name: "سفر صفنيا", file: "bible/old_testament/zephaniah.json" },
+    { id: "haggai", name: "سفر حجي", file: "bible/old_testament/haggai.json" },
+    { id: "zechariah", name: "سفر زكريا", file: "bible/old_testament/zechariah.json" },
+    { id: "malachi", name: "سفر ملاخي", file: "bible/old_testament/malachi.json" },
+    { id: "1maccabeen_Deu", name: "سفر المكابيين الأول", file: "bible/old_testament/1maccabeen_Deu.json" },
+    { id: "2maccabeen_Deu", name: "سفر المكابيين الثاني", file: "bible/old_testament/2maccabeen_Deu.json" }
+],
+        
+        new: [
+            { id: "matthew", name: "إنجيل متى", file: "bible/new_testament/matthew.json" },
+            { id: "mark", name: "إنجيل مرقس", file: "bible/new_testament/mark.json" },
+            { id: "luke", name: "إنجيل لوقا", file: "bible/new_testament/luke.json" },
+            { id: "john", name: "إنجيل يوحنا", file: "bible/new_testament/john.json" },
+            { id: "acts", name: "أعمال الرسل", file: "bible/new_testament/acts.json" },
+            { id: "romans", name: "رومية", file: "bible/new_testament/romans.json" },
+            { id: "1corinthians", name: "كورنثوس الأولى", file: "bible/new_testament/1corinthians.json" },
+            { id: "2corinthians", name: "كورنثوس الثانية", file: "bible/new_testament/2corinthians.json" },
+            { id: "galatians", name: "غلاطية", file: "bible/new_testament/galatians.json" },
+            { id: "ephesians", name: "افسس", file: "bible/new_testament/ephesians.json" },
+            { id: "philippians", name: "فيلبي", file: "bible/new_testament/philippians.json" },
+            { id: "colossians", name: "كولوسي", file: "bible/new_testament/colossians.json" },
+            { id: "1thessalonians", name: "تسالونيكي الأولى", file: "bible/new_testament/1thessalonians.json" },
+            { id: "2thessalonians", name: "تسالونيكي الثانية", file: "bible/new_testament/2thessalonians.json" },
+            { id: "1timothy", name: "تيموثاوس الأولى", file: "bible/new_testament/1timothy.json" },
+            { id: "2timothy", name: "تيموثاوس الثانية", file: "bible/new_testament/2timothy.json" },
+            { id: "titus", name: "تيطس", file: "bible/new_testament/titus.json" },
+            { id: "philemon", name: "فليمون", file: "bible/new_testament/philemon.json" },
+            { id: "hebrews", name: "عبرانيين", file: "bible/new_testament/hebrews.json" },
+            { id: "1peter", name: "بطرس الأولى", file: "bible/new_testament/1peter.json" },
+            { id: "2peter", name: "بطرس الثانية", file: "bible/new_testament/2peter.json" },
+            { id: "1john", name: "يوحنا الأولى", file: "bible/new_testament/1john.json" },
+            { id: "2john", name: "يوحنا الثانية", file: "bible/new_testament/2john.json" },
+            { id: "3john", name: "يوحنا الثالثة", file: "bible/new_testament/3john.json" },
+            { id: "jude", name: "يهوذا", file: "bible/new_testament/jude.json" },
+            { id: "revelation", name: "رؤيا يوحنا اللاهوتي", file: "bible/new_testament/revelation.json" }
+        ]
+    };
+
+    let currentBookId = null, currentBookData = null, currentChapter = 1, fontSize = 18, totalChapters = 0;
+    let currentBookName = '';
+
+    const contentDiv = document.getElementById('content');
+    const sidebar = document.getElementById('sidebar');
+    const chapterCircleBtn = document.getElementById('chapterCircleBtn');
+    const chapterDropdown = document.getElementById('chapterDropdown');
+    const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+
+    // --- UI Controls ---
+    toggleSidebarBtn.onclick = () => sidebar.classList.toggle('closed');
+
+    document.getElementById('fontPlus').onclick = () => {
+        if (fontSize < 30) { fontSize += 2; applyFontSize(); }
+    };
+    document.getElementById('fontMinus').onclick = () => {
+        if (fontSize > 12) { fontSize -= 2; applyFontSize(); }
+    };
+    function applyFontSize() {
+        document.querySelectorAll('.verse').forEach(v => v.style.fontSize = fontSize + 'px');
+    }
+
+    // --- Navigation with Swipe only ---
+    function nextChapter() {
+        if (currentChapter < totalChapters) {
+            currentChapter++;
+            chapterCircleBtn.innerText = currentChapter;
+            renderChapter(currentChapter);
+            buildChapterDropdown();
+            contentDiv.scrollTop = 0;
+        }
+    }
+    function prevChapter() {
+        if (currentChapter > 1) {
+            currentChapter--;
+            chapterCircleBtn.innerText = currentChapter;
+            renderChapter(currentChapter);
+            buildChapterDropdown();
+            contentDiv.scrollTop = 0;
+        }
+    }
+
+    // Swipe
+    let touchStartX = 0;
+    contentDiv.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+    });
+    contentDiv.addEventListener('touchend', e => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 50) {
+            diff > 0 ? nextChapter() : prevChapter();
+        }
+    });
+
+    // --- Load Book ---
+    async function loadBook(bookId) {
+        const bookInfo = booksDB[currentCovenant].find(b => b.id === bookId);
+        if (!bookInfo) return;
+        currentBookName = bookInfo.name;
+        contentDiv.innerHTML = '<div class="loading">⏳ جاري التحميل...</div>';
+        try {
+            const response = await fetch(bookInfo.file);
+            if (!response.ok) throw new Error('File not found');
+            currentBookData = await response.json();
+            currentBookId = bookId;
+            totalChapters = currentBookData.chapters.length;
+            if (currentChapter > totalChapters) currentChapter = 1;
+            chapterCircleBtn.innerText = currentChapter;
+            buildChapterDropdown();
+            renderChapter(currentChapter);
+            document.querySelectorAll('.book-item').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-id') === bookId);
+            });
+            sidebar.classList.add('closed');
+        } catch (error) {
+            contentDiv.innerHTML = `<div class="loading">❌ لم يتم العثور على نص ${bookInfo.name}</div>`;
+            console.error('Load error:', error);
+        }
+    }
+
+    // --- Chapter Dropdown ---
+    function buildChapterDropdown() {
+        chapterDropdown.innerHTML = '';
+        for (let i = 1; i <= totalChapters; i++) {
+            const btn = document.createElement('button');
+            btn.textContent = `الإصحاح ${i}`;
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                currentChapter = i;
+                chapterCircleBtn.innerText = i;
+                renderChapter(i);
+                chapterDropdown.style.display = 'none';
+                contentDiv.scrollTop = 0;
+            };
+            chapterDropdown.appendChild(btn);
+        }
+    }
+
+    // Improved dropdown toggle with proper positioning
+    chapterCircleBtn.onclick = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        // Build dropdown if not built yet
+        if (chapterDropdown.children.length === 0 && totalChapters > 0) {
+            buildChapterDropdown();
+        }
+        // Toggle display
+        if (chapterDropdown.style.display === 'block') {
+            chapterDropdown.style.display = 'none';
+        } else {
+            chapterDropdown.style.display = 'block';
+            // Ensure dropdown stays within viewport
+            const rect = chapterCircleBtn.getBoundingClientRect();
+            const dropdownRect = chapterDropdown.getBoundingClientRect();
+            if (dropdownRect.right > window.innerWidth) {
+                chapterDropdown.style.right = 'auto';
+                chapterDropdown.style.left = '0';
+            } else {
+                chapterDropdown.style.right = '0';
+                chapterDropdown.style.left = 'auto';
+            }
+        }
+    };
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.chapter-selector')) {
+            chapterDropdown.style.display = 'none';
+        }
+    });
+
+    // --- Render Chapter ---
+    function renderChapter(chapterNum) {
+        if (!currentBookData?.chapters) return;
+        const chapter = currentBookData.chapters.find(ch => ch.number === chapterNum);
+        if (!chapter) {
+            contentDiv.innerHTML = `<div class="loading">❌ الإصحاح ${chapterNum} غير موجود</div>`;
+            return;
+        }
+        let html = `<div class="current-book-name">${currentBookName}</div>`;
+        html += `<div class="chapter-number">الإصحاح ${chapter.number}</div>`;
+        if (chapter.sections?.length > 0) {
+            chapter.sections.forEach(s => {
+                if (s.type === 'title') {
+                    html += `<div class="section-title">📌 ${s.content[0]}</div>`;
+                } else if (s.type === 'verses') {
+                    s.content.forEach((v, i) => {
+                        html += `<div class="verse" style="font-size:${fontSize}px"><span class="verse-number">${i+1}:</span> ${v}</div>`;
+                    });
+                }
+            });
+        } else if (chapter.verses) {
+            chapter.verses.forEach((v, i) => {
+                html += `<div class="verse" style="font-size:${fontSize}px"><span class="verse-number">${i+1}:</span> ${v}</div>`;
+            });
+        }
+        contentDiv.innerHTML = html;
+    }
+
+    // --- Build Sidebar ---
+    function buildSidebar() {
+        const books = booksDB[currentCovenant];
+        const list = document.getElementById('booksList');
+        list.innerHTML = books.map(b =>
+            `<button class="book-item" data-id="${b.id}">${b.name}</button>`
+        ).join('');
+        document.getElementById('sidebarTitle').innerText = currentCovenant === 'old' ? 'العهد القديم' : 'العهد الجديد';
+        document.querySelectorAll('.book-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentChapter = 1;
+                loadBook(btn.getAttribute('data-id'));
+                if (window.innerWidth <= 650) sidebar.classList.add('closed');
+            });
+        });
+    }
+
+    // --- Init ---
+    buildSidebar();
+    
+    const firstBook = booksDB[currentCovenant][0];
+    if (firstBook) {
+        currentBookId = firstBook.id;
+        currentChapter = 1;
+        loadBook(currentBookId);
+    }
+    
+    sidebar.classList.add('closed');
+</script>
+</body>
+</html>

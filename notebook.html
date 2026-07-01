@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>النوتة الروحية - اجتماع الخدام</title>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Amiri:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Gulzar&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent !important; outline: none !important; }
+        *:focus { outline: none !important; box-shadow: none !important; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            min-height: 100vh;
+            background: #f5f0eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #app { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: center; }
+
+        /* ── LOGIN CARD ── */
+        .login-card {
+            background: #ffffffdd;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid #d4c9b8;
+            border-radius: 36px;
+            padding: 44px 44px 48px;
+            width: min(90%, 500px);
+            max-width: 96vw;
+            position: relative;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.1);
+            animation: fadeUp 0.7s ease both;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .figure-left, .figure-right {
+            position: absolute; bottom: 0; width: 110px; opacity: 0.92;
+            pointer-events: none;
+        }
+        .figure-left  { left:  -10px; }
+        .figure-right { right: -10px; }
+
+        .login-top-bar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Gulzar', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c2c2c;
+            padding: 0 20px;
+            text-align: center;
+        }
+        .login-top-bar span {
+            white-space: nowrap;
+        }
+        
+        .login-title {
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: #2c2c2c;
+            margin: 14px 0 28px;
+            padding: 0 100px;
+            font-family: 'Amiri', serif;
+        }
+
+        .login-inputs { padding: 0 100px; }
+
+        .tab-container {
+            display: flex;
+            background: rgba(0,0,0,0.04);
+            border: 1px solid #d4c9b8;
+            border-radius: 16px;
+            padding: 4px;
+            margin-bottom: 20px;
+            gap: 4px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 11px 10px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.25s;
+            background: transparent;
+            color: rgba(44,44,44,0.45);
+        }
+        .tab-btn.active {
+            background: rgba(122,90,59,0.15);
+            color: #7a5a3b;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .tab-btn:not(.active):hover { color: rgba(44,44,44,0.75); }
+
+        .tab-content {
+            transition: all 0.4s ease;
+            overflow: hidden;
+            max-height: 500px;
+            opacity: 1;
+        }
+        .tab-content.hidden {
+            max-height: 0;
+            opacity: 0;
+            padding: 0;
+            margin: 0;
+        }
+
+        .login-input {
+            width: 100%;
+            background: rgba(0,0,0,0.04);
+            border: 1px solid #d4c9b8;
+            border-radius: 14px;
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            font-family: 'Tajawal', sans-serif;
+            color: #2c2c2c;
+            outline: none;
+            direction: ltr;
+            text-align: left;
+            transition: border-color 0.2s;
+        }
+        .login-input::placeholder { color: rgba(44,44,44,0.35); }
+        .login-input:focus { border-color: #7a5a3b; background: rgba(0,0,0,0.06); }
+
+        .password-wrapper { position: relative; width: 100%; margin-bottom: 12px; }
+        .password-wrapper input {
+            width: 100%;
+            background: rgba(0,0,0,0.04);
+            border: 1px solid #d4c9b8;
+            border-radius: 14px;
+            padding: 14px 18px;
+            padding-left: 46px;
+            font-size: 0.95rem;
+            font-family: 'Tajawal', sans-serif;
+            color: #2c2c2c;
+            outline: none;
+            direction: ltr;
+            text-align: left;
+            transition: border-color 0.2s;
+        }
+        .password-wrapper input::placeholder { color: rgba(44,44,44,0.35); }
+        .password-wrapper input:focus { border-color: #7a5a3b; background: rgba(0,0,0,0.06); }
+        .toggle-password {
+            position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+            cursor: pointer; background: transparent; border: none;
+            display: flex; align-items: center; color: rgba(44,44,44,0.4);
+        }
+        .eye-icon { width: 20px; height: 20px; transition: color 0.2s; }
+        .toggle-password:hover .eye-icon { color: rgba(44,44,44,0.8); }
+
+        .forgot-btn {
+            background: transparent; border: none;
+            color: rgba(122,90,59,0.65);
+            font-size: 0.82rem; cursor: pointer;
+            text-decoration: underline;
+            margin-bottom: 14px; width: 100%;
+            text-align: center; display: block;
+            font-family: 'Tajawal', sans-serif;
+            transition: color 0.2s;
+        }
+        .forgot-btn:hover { color: #7a5a3b; }
+
+        .join-btn {
+            width: 100%;
+            background: rgba(122,90,59,0.12);
+            border: 1px solid rgba(122,90,59,0.3);
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            color: #2c2c2c;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.25s;
+            margin-bottom: 10px;
+        }
+        .join-btn:hover { background: rgba(122,90,59,0.2); box-shadow: 0 6px 20px rgba(122,90,59,0.1); }
+        .join-btn:active { transform: scale(0.98); }
+        .join-btn.flash-green { background: #27ae60; color: white; border-color: #27ae60; }
+        .join-btn.flash-red   { background: #c0392b; color: white; border-color: #c0392b; }
+
+        /* ── TASK CARD ── */
+        .task-card {
+            background: #ffffffdd;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid #d4c9b8;
+            border-radius: 32px;
+            padding: 28px 30px 24px;
+            width: 820px;
+            max-width: 98vw;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.06);
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .tasks-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 24px;
+        }
+
+        .task-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .task-pill {
+            flex: 1;
+            background: rgba(0,0,0,0.04);
+            border: 1px solid #d4c9b8;
+            border-radius: 50px;
+            padding: 10px 16px;
+            font-size: 0.93rem;
+            font-weight: 700;
+            color: #2c2c2c;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .toggle-wrap { flex-shrink: 0; }
+        .toggle-wrap input[type="checkbox"] { display: none; }
+        .toggle-track {
+            display: block; width: 54px; height: 28px;
+            background: #d4c9b8;
+            border-radius: 28px; position: relative;
+            cursor: pointer; transition: background 0.3s;
+        }
+        .toggle-track::after {
+            content: ''; position: absolute;
+            width: 22px; height: 22px;
+            background: white; border-radius: 50%;
+            top: 3px; right: 3px;
+            transition: right 0.28s cubic-bezier(.4,0,.2,1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .toggle-wrap input:checked + .toggle-track { background: linear-gradient(120deg, #1a6e28, #2fc43a); }
+        .toggle-wrap input:checked + .toggle-track::after { right: 29px; }
+
+        .bottom-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #d4c9b8;
+        }
+
+        .date-input {
+            flex: 1;
+            background: rgba(0,0,0,0.04);
+            border: 1px solid #d4c9b8;
+            border-radius: 14px;
+            padding: 13px 18px;
+            font-size: 1rem;
+            font-family: 'Tajawal', sans-serif;
+            color: rgba(44,44,44,0.5);
+            outline: none;
+            direction: ltr;
+            text-align: center;
+        }
+
+        .btn-hafez {
+            background: rgba(122,90,59,0.12);
+            border: 1px solid rgba(122,90,59,0.3);
+            border-radius: 14px;
+            padding: 13px 32px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            color: #7a5a3b;
+            transition: all 0.2s;
+        }
+        .btn-hafez:hover { background: rgba(122,90,59,0.2); }
+        .btn-hafez.flash-green { background: #27ae60; color: white; border-color: #27ae60; }
+        .btn-hafez.flash-red   { background: #c0392b; color: white; border-color: #c0392b; }
+
+        .btn-khorog {
+            background: rgba(192,57,43,0.1);
+            border: 1px solid rgba(192,57,43,0.2);
+            border-radius: 14px;
+            padding: 13px 28px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            color: #c0392b;
+            transition: all 0.2s;
+        }
+        .btn-khorog:hover { background: rgba(192,57,43,0.15); }
+
+        /* ── KAHIN CARD ── */
+        .kahin-card {
+            background: #ffffffdd;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid #d4c9b8;
+            border-radius: 32px;
+            padding: 28px 28px;
+            width: 100%;
+            max-width: 1200px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.06);
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .kahin-title {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #7a5a3b;
+            margin-bottom: 16px;
+            font-family: 'Amiri', serif;
+        }
+
+        .kahin-btn-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .kahin-container { display: flex; gap: 20px; flex-wrap: wrap; }
+
+        .servants-list {
+            flex: 1; min-width: 200px;
+            background: rgba(0,0,0,0.03);
+            border: 1px solid #d4c9b8;
+            border-radius: 22px;
+            padding: 14px;
+        }
+        .servants-list h3 { text-align: center; margin-bottom: 12px; color: #7a5a3b; font-size: 1rem; }
+
+        .servant-item {
+            padding: 11px 14px;
+            margin-bottom: 7px;
+            background: rgba(0,0,0,0.03);
+            border: 1px solid #d4c9b8;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .servant-item:hover { background: rgba(122,90,59,0.08); border-color: #7a5a3b; }
+        .servant-item.active { background: rgba(122,90,59,0.12); border-color: #7a5a3b; }
+        .servant-name { font-weight: 600; color: #2c2c2c; font-size: 0.9rem; }
+        .servant-status { width: 10px; height: 10px; border-radius: 50%; }
+        .status-active { background: #27ae60; box-shadow: 0 0 6px #27ae60; }
+        .status-inactive { background: #c0392b; }
+
+        .servant-details { 
+            flex: 3; 
+            min-width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .priest-table {
+            width: 100%; 
+            border-collapse: collapse;
+            font-size: 0.76rem;
+            background: rgba(0,0,0,0.02);
+            border-radius: 14px; 
+            overflow: hidden;
+        }
+        .priest-table th {
+            background: rgba(122,90,59,0.15);
+            color: #7a5a3b;
+            padding: 10px 5px;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .priest-table td {
+            padding: 8px 5px;
+            text-align: center;
+            border-bottom: 1px solid #d4c9b8;
+            color: #2c2c2c;
+        }
+        .badge-yes { background: #27ae60; color: white; border-radius: 20px; padding: 3px 9px; display: inline-block; font-size: 0.7rem; }
+        .badge-no  { background: rgba(192,57,43,0.6); color: white; border-radius: 20px; padding: 3px 9px; display: inline-block; font-size: 0.7rem; }
+
+        .modal {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(6px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #ffffff;
+            border: 1px solid #d4c9b8;
+            border-radius: 28px;
+            padding: 32px;
+            width: 380px; max-width: 92vw;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.1);
+        }
+        .modal-content h3 { color: #7a5a3b; margin-bottom: 16px; font-family: 'Amiri', serif; font-size: 1.3rem; }
+        .modal-content input {
+            width: 100%; padding: 12px 16px;
+            margin: 0 0 12px;
+            background: rgba(0,0,0,0.04);
+            border: 1px solid #d4c9b8;
+            border-radius: 12px;
+            font-family: 'Tajawal', sans-serif;
+            color: #2c2c2c;
+            direction: ltr;
+        }
+        .modal-content button {
+            padding: 10px 22px; margin: 5px;
+            border: none; border-radius: 12px;
+            cursor: pointer; font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+        }
+
+        .hidden { display: none !important; }
+
+        .back-home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(0,0,0,0.04);
+            border: 1px solid #d4c9b8;
+            border-radius: 12px;
+            padding: 9px 16px;
+            color: #4a3a2a;
+            font-size: 0.88rem;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .back-home-btn:hover { background: rgba(0,0,0,0.08); color: #2c2c2c; }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
+            .login-card { padding: 30px 20px 35px; }
+            .login-title { font-size: 1.8rem; padding: 0 10px; }
+            .login-inputs { padding: 0 10px; }
+            .login-top-bar { font-size: 1rem; gap: 5px; }
+            .figure-left, .figure-right { width: 65px; }
+        }
+        @media (max-width: 700px) {
+            .task-card { padding: 18px 14px; }
+            .tasks-wrapper { display: flex; flex-direction: column; gap: 0; }
+            .task-row { justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+            .task-pill { flex: 2; font-size: 0.88rem; white-space: normal; word-break: break-word; text-align: right; padding: 8px 12px; }
+            .bottom-row { flex-wrap: wrap; justify-content: center; gap: 10px; }
+            .btn-hafez, .btn-khorog { padding: 12px 20px; font-size: 1rem; }
+            .login-card { padding: 25px 15px 30px; }
+        }
+
+        /* تظبيط لوحة الكاهن للموبايل */
+        @media (max-width: 650px) {
+            .kahin-container { flex-direction: column; }
+            .servants-list { 
+                order: 1;
+                width: 100%;
+            }
+            .servant-details { 
+                order: 2;
+                min-width: 100%;
+                max-height: 0;
+                overflow: hidden;
+                padding: 0;
+                transition: max-height 0.4s ease, padding 0.3s ease;
+            }
+            .servant-details.open {
+                max-height: 2000px;
+                padding: 10px 0;
+            }
+            .priest-table { font-size: 0.65rem; }
+            .priest-table th, .priest-table td { 
+                padding: 6px 3px; 
+                font-size: 0.6rem;
+                white-space: nowrap;
+            }
+            .priest-table th { 
+                font-size: 0.6rem;
+                padding: 6px 2px;
+            }
+            .servant-details .details-inner {
+                padding: 10px;
+            }
+            .servant-details .details-inner h3 {
+                font-size: 1rem;
+                margin-bottom: 10px;
+            }
+            .servant-details .details-inner .avg-box {
+                padding: 10px;
+                margin-bottom: 12px;
+            }
+            .servant-details .details-inner .avg-box span {
+                font-size: 0.9rem;
+            }
+            .servant-details .details-inner .avg-box strong {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (min-width: 651px) {
+            .servant-details {
+                max-height: none !important;
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+
+    <!-- ── LOGIN SCREEN ── -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <img class="figure-left"
+                 src="https://i.postimg.cc/QMtYZzT7/20260604-022521-removebg-preview.png"
+                 alt="figure" onerror="this.style.display='none'">
+                 
+            <img class="figure-right"
+                 src="https://i.postimg.cc/C5ycDL6R/alnwth-alrwhyt-20260604-022440-0000-removebg-preview.png"
+                 alt="figure" onerror="this.style.display='none'">
+
+            <div class="login-top-bar">
+                <span>كنيسة مار يوحنا والأنبا بيشوي</span>
+                <span>اجتماع الخدام</span>
+            </div>
+            <div class="login-title">النوته الروحية</div>
+
+            <div class="login-inputs">
+                <div class="tab-container">
+                    <button class="tab-btn active" id="loginTab">تسجيل دخول</button>
+                    <button class="tab-btn" id="signupTab">انشاء حساب</button>
+                </div>
+
+                <div id="loginFields" class="tab-content">
+                    <input class="login-input" type="email" id="email" placeholder="Email......">
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="Password......">
+                        <button class="toggle-password" id="togglePassword">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="forgot-btn" id="forgotPasswordBtn">نسيت كلمة السر</button>
+                    <button class="join-btn" id="loginBtn">دخول</button>
+                </div>
+
+                <div id="signupFields" class="tab-content hidden">
+                    <input class="login-input" type="text" id="signupName" placeholder="الاسم.......">
+                    <input class="login-input" type="email" id="signupEmail" placeholder="Email......">
+                    <div class="password-wrapper">
+                        <input type="password" id="signupPassword" placeholder="Password......">
+                        <button class="toggle-password" id="toggleSignupPassword">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="join-btn" id="signupBtn">إنشاء حساب</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>استعادة كلمة السر</h3>
+            <input type="email" id="resetEmail" placeholder="البريد الإلكتروني">
+            <button id="sendResetBtn" style="background: rgba(122,90,59,0.15); color: #7a5a3b; border: 1px solid rgba(122,90,59,0.3);">إرسال رابط إعادة التعيين</button>
+            <button id="closeForgotBtn" style="background: rgba(0,0,0,0.05); color: rgba(44,44,44,0.7);">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- ── KHADIM SCREEN ── -->
+    <div id="khadimScreen" class="hidden">
+        <div class="task-card">
+            <div style="margin-bottom:14px;">
+                <a href="index.html" class="back-home-btn">الرئيسية</a>
+            </div>
+            <div class="tasks-wrapper" id="tasksList"></div>
+            <div class="bottom-row">
+                <button class="btn-khorog" id="logoutBtn1">خروج</button>
+                <button class="btn-hafez" id="saveBtn">حفظ</button>
+                <input class="date-input" type="text" id="selectedDate" placeholder="DD/MM/YY" readonly>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── KAHIN SCREEN ── -->
+    <div id="kahinScreen" class="hidden">
+        <div class="kahin-card">
+            <div style="margin-bottom:10px;">
+                <a href="index.html" class="back-home-btn">الرئيسية</a>
+            </div>
+            <div class="kahin-title">لوحة الأب الكاهن</div>
+            <div class="kahin-btn-row">
+                <button class="btn-hafez" id="refreshBtn">تحديث</button>
+                <button class="btn-khorog" id="logoutBtn2">خروج</button>
+            </div>
+            <div class="kahin-container" id="kahinContainer">
+                <div class="servants-list">
+                    <h3>قائمة الخدام</h3>
+                    <div id="servantsList"></div>
+                </div>
+                <div class="servant-details" id="servantDetails">
+                    <div class="details-inner">
+                        <p style="text-align:center; padding:40px; color: rgba(44,44,44,0.4);">اختر خادماً من القائمة لعرض تفاصيل تقدمه</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ── Firebase ──
+    const firebaseConfig = {
+        apiKey: "AIzaSyCk6sAHwVMSkhfs3UV55kL8CSHjX8ru0ic",
+        authDomain: "spiritual-note-5fb55.firebaseapp.com",
+        projectId: "spiritual-note-5fb55",
+        storageBucket: "spiritual-note-5fb55.firebasestorage.app",
+        messagingSenderId: "543187521301",
+        appId: "1:543187521301:web:d074db02d8e3c236c0e31c"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+
+    function flashButton(buttonId, success) {
+        const btn = document.getElementById(buttonId);
+        if (!btn) return;
+        btn.classList.add(success ? 'flash-green' : 'flash-red');
+        setTimeout(() => btn.classList.remove('flash-green', 'flash-red'), 500);
+    }
+
+    function setupEyeToggle(btnId, inputId) {
+        let isOpen = false;
+        const btn = document.getElementById(btnId);
+        const input = document.getElementById(inputId);
+        const svg = btn.querySelector('.eye-icon');
+        btn.onclick = () => {
+            isOpen = !isOpen;
+            input.type = isOpen ? 'text' : 'password';
+            svg.innerHTML = isOpen
+                ? `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/>`
+                : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+        };
+    }
+    setupEyeToggle('togglePassword', 'password');
+    setupEyeToggle('toggleSignupPassword', 'signupPassword');
+
+    function switchTab(tab) {
+        const loginFields  = document.getElementById('loginFields');
+        const signupFields = document.getElementById('signupFields');
+        const loginTab     = document.getElementById('loginTab');
+        const signupTab    = document.getElementById('signupTab');
+        if (tab === 'login') {
+            loginFields.classList.remove('hidden'); signupFields.classList.add('hidden');
+            loginTab.classList.add('active'); signupTab.classList.remove('active');
+        } else {
+            loginFields.classList.add('hidden'); signupFields.classList.remove('hidden');
+            signupTab.classList.add('active'); loginTab.classList.remove('active');
+        }
+    }
+    document.getElementById('loginTab').onclick  = () => switchTab('login');
+    document.getElementById('signupTab').onclick = () => switchTab('signup');
+
+    document.getElementById('forgotPasswordBtn').onclick  = () => document.getElementById('forgotModal').classList.remove('hidden');
+    document.getElementById('closeForgotBtn').onclick     = () => document.getElementById('forgotModal').classList.add('hidden');
+
+    document.getElementById('signupBtn').onclick = async () => {
+        const name  = document.getElementById('signupName').value;
+        const email = document.getElementById('signupEmail').value;
+        const pwd   = document.getElementById('signupPassword').value;
+        if (!name || !email || !pwd) { flashButton('signupBtn', false); return; }
+        try {
+            const cred = await auth.createUserWithEmailAndPassword(email, pwd);
+            await db.collection('users').doc(cred.user.uid).set({ email, name, role: 'khadim' });
+            flashButton('signupBtn', true);
+            document.getElementById('signupName').value = '';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupPassword').value = '';
+            switchTab('login');
+        } catch(e) { flashButton('signupBtn', false); }
+    };
+
+    document.getElementById('sendResetBtn').onclick = async () => {
+        const email = document.getElementById('resetEmail').value;
+        if (!email) { flashButton('sendResetBtn', false); return; }
+        try {
+            await auth.sendPasswordResetEmail(email);
+            flashButton('sendResetBtn', true);
+            document.getElementById('forgotModal').classList.add('hidden');
+            document.getElementById('resetEmail').value = '';
+        } catch(e) { flashButton('sendResetBtn', false); }
+    };
+
+    function getToday() { return new Date().toISOString().split('T')[0]; }
+    function formatDateDisplay(iso) { const [y,m,d] = iso.split('-'); return `${d}/${m}/${y.slice(2)}`; }
+
+    const TASKS = [
+        { id: 'morning_prayer',  label: 'الصلاة الصباحية',            col: 'r' },
+        { id: 'evening_prayer',  label: 'الصلاة المسائية',            col: 'r' },
+        { id: 'fasting',         label: 'الصوم',                      col: 'r' },
+        { id: 'bible_reading',   label: 'القراءة في الكتاب المقدس',   col: 'r' },
+        { id: 'visit',           label: 'الافتقاد',                   col: 'r' },
+        { id: 'lesson_prep',     label: 'تحضير الدرس',                col: 'r' },
+        { id: 'meeting',         label: 'حضور اجتماع الخدام',         col: 'l' },
+        { id: 'communion',       label: 'التناول',                    col: 'l' },
+        { id: 'confession',      label: 'الاعتراف',                   col: 'l' },
+    ];
+
+    async function showKhadimUI(user) {
+        document.getElementById('selectedDate').value = formatDateDisplay(getToday());
+        const docId = `${user.uid}_${getToday()}`;
+        const doc   = await db.collection('daily_logs').doc(docId).get();
+        const data  = doc.exists ? doc.data() : {};
+        const rightCols = TASKS.filter(t => t.col === 'r');
+        const leftCols  = TASKS.filter(t => t.col === 'l');
+        function renderCol(tasks) {
+            return tasks.map(task => `
+                <div class="task-row">
+                    <span class="task-pill">${task.label}:</span>
+                    <label class="toggle-wrap">
+                        <input type="checkbox" id="${task.id}" ${data[task.id] ? 'checked' : ''}>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>`).join('');
+        }
+        document.getElementById('tasksList').innerHTML = `<div>${renderCol(rightCols)}</div><div>${renderCol(leftCols)}</div>`;
+        document.getElementById('saveBtn').onclick = async () => {
+            let updated = {};
+            TASKS.forEach(t => { updated[t.id] = document.getElementById(t.id).checked; });
+            await db.collection('daily_logs').doc(docId).set({ user_id: user.uid, date: getToday(), ...updated });
+            flashButton('saveBtn', true);
+        };
+    }
+
+    function getLast7Days() {
+        let days = [];
+        for (let i = 0; i < 7; i++) { let d = new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().split('T')[0]); }
+        return days;
+    }
+
+    async function getServantWeeklyProgress(servantId) {
+        const last7 = getLast7Days();
+        let weeklyLogs = [];
+        for (let date of last7) {
+            const logDoc = await db.collection('daily_logs').doc(`${servantId}_${date}`).get();
+            let log = logDoc.exists ? logDoc.data() : {};
+            let doneCount = 0;
+            TASKS.forEach(t => { if (log[t.id] === true) doneCount++; });
+            weeklyLogs.push({ date, percent: Math.round((doneCount / TASKS.length) * 100), log });
+        }
+        return weeklyLogs;
+    }
+
+    async function showServantDetails(servant) {
+        const detailsDiv = document.getElementById('servantDetails');
+        const innerDiv = detailsDiv.querySelector('.details-inner');
+        if (!innerDiv) return;
+        
+        // فتح اللوحة في الموبايل
+        if (window.innerWidth <= 650) {
+            detailsDiv.classList.add('open');
+        }
+        
+        innerDiv.innerHTML = '<p style="text-align:center; padding:20px; color:rgba(44,44,44,0.5);">⏳ جاري التحميل...</p>';
+        const weeklyProgress = await getServantWeeklyProgress(servant.id);
+        
+        let tableHtml = `<table class="priest-table"><thead><tr><th>التاريخ</th>`;
+        TASKS.forEach(t => { 
+            // اختصار النص للموبايل مع الاحتفاظ بالمعنى
+            let shortLabel = t.label;
+            if (window.innerWidth <= 650) {
+                shortLabel = t.label.replace('الصلاة ', '').replace('القراءة في ', '').replace('حضور ', '').replace('تحضير ', '');
+                shortLabel = shortLabel.substring(0, 6);
+            }
+            tableHtml += `<th>${shortLabel}</th>`; 
+        });
+        tableHtml += `<th>النسبة</th></tr></thead><tbody>`;
+        
+        for (let day of weeklyProgress) {
+            tableHtml += `<tr><td style="font-weight:600;">${formatDateDisplay(day.date)}</td>`;
+            TASKS.forEach(t => {
+                const isDone = day.log[t.id] === true;
+                tableHtml += `<td><span class="${isDone ? 'badge-yes' : 'badge-no'}">${isDone ? '✓' : '✗'}</span></td>`;
+            });
+            tableHtml += `<td><strong style="color:#7a5a3b">${day.percent}%</strong></td></tr>`;
+        }
+        tableHtml += `</tbody></table>`;
+        
+        let avgPercent = Math.round(weeklyProgress.reduce((s, d) => s + d.percent, 0) / 7);
+        let statusColor = avgPercent >= 50 ? '#27ae60' : '#c0392b';
+        
+        innerDiv.innerHTML = `
+            <div style="background: rgba(0,0,0,0.03); border: 1px solid #d4c9b8; border-radius: 22px; padding: 20px;">
+                <h3 style="color: #7a5a3b; margin-bottom: 14px; font-family: 'Amiri', serif;">${servant.name || servant.email}</h3>
+                <div style="background: rgba(0,0,0,0.03); border-radius: 14px; padding: 14px; margin-bottom: 18px; text-align: center;">
+                    <span style="font-size:1.1rem; color: rgba(44,44,44,0.7);">متوسط الأسبوع: </span>
+                    <strong style="font-size:1.4rem; color: ${statusColor};">${avgPercent}%</strong>
+                    <div style="width:100%; background: #d4c9b8; border-radius: 10px; margin-top: 10px; height: 16px;">
+                        <div style="width:${avgPercent}%; background: ${statusColor}; height: 16px; border-radius: 10px; transition: width 0.5s ease;"></div>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">${tableHtml}</div>
+            </div>
+        `;
+    }
+
+    async function showKahinUI() {
+        const servantsListDiv = document.getElementById('servantsList');
+        servantsListDiv.innerHTML = '<p style="text-align:center; color: rgba(44,44,44,0.4);">⏳ جاري التحميل...</p>';
+        const usersSnap = await db.collection('users').where('role','==','khadim').get();
+        const khadims = [];
+        usersSnap.forEach(d => khadims.push({ id: d.id, ...d.data() }));
+        if (!khadims.length) {
+            servantsListDiv.innerHTML = '<p style="text-align:center; color: rgba(44,44,44,0.4);">لا يوجد خدام مسجلون بعد</p>';
+            return;
+        }
+        let servantsWithStatus = [];
+        for (let servant of khadims) {
+            const weeklyProgress = await getServantWeeklyProgress(servant.id);
+            servantsWithStatus.push({ ...servant, isActive: weeklyProgress.some(d => d.percent > 0) });
+        }
+        servantsListDiv.innerHTML = servantsWithStatus.map(s => `
+            <div class="servant-item" data-id="${s.id}" data-name="${s.name || s.email}">
+                <span class="servant-name">${s.name || s.email}</span>
+                <span class="servant-status ${s.isActive ? 'status-active' : 'status-inactive'}"></span>
+            </div>`).join('');
+        document.querySelectorAll('.servant-item').forEach(item => {
+            item.addEventListener('click', async () => {
+                // في الموبايل: إغلاق اللوحة إذا كان نفس الخادم، وإلا فتحها
+                const detailsDiv = document.getElementById('servantDetails');
+                const isActive = item.classList.contains('active');
+                
+                document.querySelectorAll('.servant-item').forEach(el => el.classList.remove('active'));
+                
+                if (window.innerWidth <= 650) {
+                    if (isActive) {
+                        detailsDiv.classList.remove('open');
+                        return;
+                    }
+                    detailsDiv.classList.add('open');
+                }
+                
+                item.classList.add('active');
+                await showServantDetails({ id: item.getAttribute('data-id'), name: item.getAttribute('data-name') });
+            });
+        });
+        // في الموبايل، اختيار أول خادم يفتح اللوحة
+        if (window.innerWidth <= 650 && khadims.length > 0) {
+            // لا نفتح تلقائياً لتوفير مساحة
+        } else {
+            document.querySelector('.servant-item')?.click();
+        }
+    }
+
+    function showLogin()  { document.getElementById('loginScreen').classList.remove('hidden'); document.getElementById('khadimScreen').classList.add('hidden'); document.getElementById('kahinScreen').classList.add('hidden'); }
+    function showKhadim() { document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('khadimScreen').classList.remove('hidden'); document.getElementById('kahinScreen').classList.add('hidden'); }
+    function showKahin()  { document.getElementById('loginScreen').classList.add('hidden'); document.getElementById('khadimScreen').classList.add('hidden'); document.getElementById('kahinScreen').classList.remove('hidden'); }
+
+    document.getElementById('loginBtn').onclick = async () => {
+        const email = document.getElementById('email').value;
+        const pwd   = document.getElementById('password').value;
+        if (!email || !pwd) { flashButton('loginBtn', false); return; }
+        try {
+            const cred = await auth.signInWithEmailAndPassword(email, pwd);
+            const userDoc = await db.collection('users').doc(cred.user.uid).get();
+            const role = userDoc.exists ? userDoc.data().role : null;
+            if      (role === 'khadim') { flashButton('loginBtn', true); showKhadim(); await showKhadimUI(cred.user); }
+            else if (role === 'kahin')  { flashButton('loginBtn', true); showKahin();  await showKahinUI(); }
+            else { flashButton('loginBtn', false); await auth.signOut(); }
+        } catch(e) { flashButton('loginBtn', false); }
+    };
+
+    async function logout() { await auth.signOut(); location.reload(); }
+    document.getElementById('logoutBtn1').onclick = logout;
+    document.getElementById('logoutBtn2').onclick = logout;
+    document.getElementById('refreshBtn').onclick = () => showKahinUI();
+
+    auth.onAuthStateChanged(async (user) => {
+        if (!user) { showLogin(); return; }
+        const userDoc = await db.collection('users').doc(user.uid).get();
+        const role = userDoc.exists ? userDoc.data().role : null;
+        if      (role === 'khadim') { showKhadim(); await showKhadimUI(user); }
+        else if (role === 'kahin')  { showKahin();  await showKahinUI(); }
+        else { showLogin(); }
+    });
+</script>
+</body>
+</html>
